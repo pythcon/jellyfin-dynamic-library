@@ -293,18 +293,20 @@ public class PlaybackInfoFilter : IAsyncActionFilter, IOrderedFilter
                         return;
                     }
                     _logger.LogInformation("[DynamicLibrary] PlaybackInfo: Could not build stream URL from path {Path}", dynamicLibraryUrl);
-                }
 
-                // Don't fall through to Jellyfin's native handler for dynamiclibrary:// URLs
-                // as ffprobe can't handle the custom protocol
-                context.Result = new OkObjectResult(new PlaybackInfoResponse
-                {
-                    MediaSources = Array.Empty<MediaSourceInfo>(),
-                    PlaySessionId = Guid.NewGuid().ToString("N")
-                });
-                return;
+                    // Don't fall through to Jellyfin's native handler for dynamiclibrary:// URLs
+                    // as ffprobe can't handle the custom protocol
+                    context.Result = new OkObjectResult(new PlaybackInfoResponse
+                    {
+                        MediaSources = Array.Empty<MediaSourceInfo>(),
+                        PlaySessionId = Guid.NewGuid().ToString("N")
+                    });
+                    return;
+                }
             }
 
+            // Not a dynamic-library item (regular library media, live TV, etc.):
+            // let Jellyfin's native handler take over.
             await next();
             return;
         }
